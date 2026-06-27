@@ -1,0 +1,403 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "df585add-15d9-438e-9394-7cca700d79bf",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "NE7gaMfcvPAQFRZP",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"category\": \"SUPPORT\",\n  \"priority\": 5,\n  \"draft_reply\": \"Thanks for reaching out! We'll get a quote to you today given your Friday deadline.\"\n}",
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        208,
+        0
+      ],
+      "id": "0f7004cc-a3da-4eff-bc9a-5ebab9bd6b81",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "3b8fefb3-cc89-4b03-9fa6-bc82b9124d6c",
+              "leftValue": "={{ $json.category }}",
+              "rightValue": "URGENT",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        416,
+        0
+      ],
+      "id": "b79ce788-e978-4459-a75b-b4cdc2efd844",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0BDLEMP09X",
+          "mode": "list",
+          "cachedResultName": "urgent-emails"
+        },
+        "text": "=🚨 Urgent email from {{ $json.from }}  Subject: {{ $json.subject }}  Suggested reply: {{ $json.draft_reply }}",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.5,
+      "position": [
+        624,
+        -96
+      ],
+      "id": "e1ea3a14-0570-47c2-a2a1-43b54663ced7",
+      "name": "Send a message",
+      "webhookId": "da5f1361-2988-4bf9-985c-84c93bd6c334",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "ztAL9AODr6cWTh7A",
+          "name": "Slack OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "878b56be-8ab5-4a34-8cd0-f0db7d202f47",
+              "leftValue": "={{ $json.category }}",
+              "rightValue": "SALES_LEAD",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        624,
+        96
+      ],
+      "id": "820a015f-dc1c-49fd-95d0-b680562ebec9",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1wn3R_5vgfOsCiG22zNyVfN7jd4hyW5t2Uzy-SIeGwBw",
+          "mode": "list",
+          "cachedResultName": "SALES_LEAD",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1wn3R_5vgfOsCiG22zNyVfN7jd4hyW5t2Uzy-SIeGwBw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1wn3R_5vgfOsCiG22zNyVfN7jd4hyW5t2Uzy-SIeGwBw/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Reply": "={{ $json.draft_reply }}",
+            "Subject": "={{ $json.subject }}",
+            "From": "={{ $json.from }}",
+            "Date": "={{ $now }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "From",
+              "displayName": "From",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Subject",
+              "displayName": "Subject",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Reply",
+              "displayName": "Reply",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        832,
+        0
+      ],
+      "id": "571ca65c-4ce5-45e3-9f88-82dffecd0e5f",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ft1gBaiuvAQTURVQ",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "7c936d9b-be7a-48bf-9a5b-26058b5cde26",
+              "leftValue": "={{ $json.category }}",
+              "rightValue": "SUPPORT",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        832,
+        192
+      ],
+      "id": "c4ae4818-057a-4475-a92b-a32685617353",
+      "name": "If2"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0BDCJ32MDH",
+          "mode": "list",
+          "cachedResultName": "support-queue"
+        },
+        "text": "=🎧 Support request from {{ $json.from }}  Subject: {{ $json.subject }}  Suggested reply: {{ $json.draft_reply }}",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.5,
+      "position": [
+        1040,
+        96
+      ],
+      "id": "991c4fad-a79b-4582-8064-a884aa78baad",
+      "name": "Send a message1",
+      "webhookId": "a33142ce-525d-4fdc-91a9-c6354756b49b",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "ztAL9AODr6cWTh7A",
+          "name": "Slack OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1040,
+        288
+      ],
+      "id": "92c976b9-b2e0-4bbb-91fd-660f4304dbf9",
+      "name": "No Operation, do nothing"
+    }
+  ],
+  "pinData": {
+    "Gmail Trigger": [
+      {
+        "json": {
+          "subject": "Quote request for 500 units",
+          "from": "client@example.com",
+          "textPlain": "Hi, I'm interested in getting a quote for 500 units of your product. Can someone get back to me today? This is fairly urgent as we need to place an order by Friday."
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If2": {
+      "main": [
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "acd344f5-6ccf-4e3c-ae5d-998c6877f38e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4933f5611b7f43ce863e1e2bcbd50afd8bc0c33501432576b2dfb67ce5108d41"
+  },
+  "nodeGroups": [],
+  "id": "g4FknQUA3rExbtUg",
+  "tags": []
+}
